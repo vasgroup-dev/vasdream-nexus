@@ -24,7 +24,7 @@ serve(async (req) => {
     let recipientEmail = '';
 
     if (formType === 'partner-agency') {
-      recipientEmail = 'b2b@vasdream.com';
+      recipientEmail = 'project@vasgroup.net';
       subject = `New Partner Request (Travel Agency) - ${data.companyName}`;
       htmlBody = `
         <h2>New Travel Agency Partner Request</h2>
@@ -70,7 +70,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'VasDream Website <onboarding@resend.dev>',
+        from: 'VasDream Website <noreply@vasdream.com>',
         to: [recipientEmail],
         subject,
         html: htmlBody,
