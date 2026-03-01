@@ -24,7 +24,7 @@ serve(async (req) => {
     let recipientEmail = '';
 
     if (formType === 'partner-agency') {
-      recipientEmail = 'b2b@vasdream.com';
+      recipientEmail = 'project@vasgroup.net';
       subject = `New Partner Request (Travel Agency) - ${data.companyName}`;
       htmlBody = `
         <h2>New Travel Agency Partner Request</h2>
