@@ -75,8 +75,6 @@ const Navbar = () => {
               {/* Partner Login Button */}
               <a
                 href="https://booking.vasdream.com/"
-                target="_blank"
-                rel="noopener noreferrer"
                 className="btn-glow px-5 py-2.5 rounded-lg bg-gradient-to-r from-neon-cyan/20 to-neon-purple/20 border border-accent/50 text-accent font-medium text-sm"
               >
                 {t('nav.partnerLogin')}
@@ -137,8 +135,6 @@ const Navbar = () => {
                   </div>
                   <a
                     href="https://booking.vasdream.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
                     onClick={() => setIsMenuOpen(false)}
                     className="btn-glow w-full py-3 rounded-lg bg-gradient-to-r from-neon-cyan/20 to-neon-purple/20 border border-accent/50 text-accent font-medium text-center block"
                   >
