@@ -70,7 +70,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'VasDream Website <noreply@onlinevas.com>',
+        from: 'VasDream Website <forms@vasgroup.al>',
         to: [recipientEmail],
         subject,
         html: htmlBody,
