@@ -2,7 +2,6 @@ import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Database, Lock, TrendingUp, Building2, ArrowRight, Sparkles, X, CheckCircle2, Globe, Users, Percent } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
 import PartnerModal from './PartnerModal';
 
 const BedbankSection = () => {
@@ -41,12 +40,15 @@ const BedbankSection = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await supabase.functions.invoke('send-form-email', {
-        body: {
-          formType: 'hotel',
-          data: formData,
-        },
+      const res = await fetch('/api/send-form', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ formType: 'hotel', data: formData }),
       });
+      const result = await res.json().catch(() => null);
+      if (!res.ok || result?.success !== true) {
+        throw new Error(result?.error || `Request failed [${res.status}]`);
+      }
     } catch (err) {
       console.error('Email send error:', err);
     }

@@ -1,0 +1,33 @@
+{
+  "factory": 1,
+  "slug": "vasdream-site",
+  "name": "vasdream.com website",
+  "purpose": "The public Vasdream website at vasdream.com: what Vasdream sells, partner and hotel sign-up forms, link to the booking platform.",
+  "stage": "live",
+  "owner_role": "PM",
+  "repo": {
+    "url": "https://github.com/vasgroup-dev/vasdream-nexus-0c0f78a0",
+    "default_branch": "main",
+    "shared": false
+  },
+  "where": {
+    "checkout": "~/dev/vasdream-site",
+    "host": "rc-vasdream",
+    "domains": ["vasdream.com", "www.vasdream.com"],
+    "deploy": "Cloudflare Pages (planned; live site still on AWS CloudFront/S3 until the DNS switch)"
+  },
+  "accounts": {
+    "mode": "public",
+    "roles_from": "none",
+    "front_door": "none"
+  },
+  "support": {
+    "widget": false,
+    "app_id": "vasdream-site"
+  },
+  "lab": {
+    "slug": "tbd",
+    "deploy_hook": false
+  },
+  "notes": "Built in Lovable (project 'Vasdream Bedbank'), moved out 2026-11-17. Forms email project@vasgroup.net from forms@vasgroup.al via Resend. DNS at GoDaddy, held by IT; only www/apex may be changed from here."
+}

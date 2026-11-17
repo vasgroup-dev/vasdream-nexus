@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Building2, Code2, Send, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { supabase } from '@/integrations/supabase/client';
 
 interface PartnerModalProps {
   isOpen: boolean;
@@ -30,12 +29,15 @@ const PartnerModal = ({ isOpen, onClose }: PartnerModalProps) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await supabase.functions.invoke('send-form-email', {
-        body: {
-          formType: partnerType === 'agency' ? 'partner-agency' : 'partner-api',
-          data: formData,
-        },
+      const res = await fetch('/api/send-form', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ formType: partnerType === 'agency' ? 'partner-agency' : 'partner-api', data: formData }),
       });
+      const result = await res.json().catch(() => null);
+      if (!res.ok || result?.success !== true) {
+        throw new Error(result?.error || `Request failed [${res.status}]`);
+      }
     } catch (err) {
       console.error('Email send error:', err);
     }
