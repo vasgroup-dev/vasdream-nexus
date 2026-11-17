@@ -24,8 +24,22 @@ export async function insertSubmission(pool, { formType, data, userAgent }) {
   return r.rows[0].id;
 }
 
+// Records one send attempt (attempts counts every try, the first one included).
 export async function recordEmailResult(pool, id, { sent, error }) {
-  await pool.query('update form_submissions set email_sent = $2, email_error = $3 where id = $1', [id, sent, error]);
+  await pool.query(
+    'update form_submissions set email_sent = $2, email_error = $3, attempts = attempts + 1 where id = $1',
+    [id, sent, error],
+  );
+}
+
+export async function findUnsent(pool, { minAgeSeconds, maxAttempts, limit = 20 }) {
+  const r = await pool.query(
+    `select id, form_type, data from form_submissions
+      where email_sent = false and attempts < $2 and received_at < now() - make_interval(secs => $1)
+      order by id limit $3`,
+    [minAgeSeconds, maxAttempts, limit],
+  );
+  return r.rows;
 }
 
 export async function pingDb(pool) {

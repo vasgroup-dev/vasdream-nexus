@@ -9,5 +9,5 @@ after(async () => { await db.drop(); });
 test('migrations are idempotent', async () => {
   assert.deepEqual(await db.migrate(), []);
   const r = await db.ownerQuery('select name from schema_migrations');
-  assert.deepEqual(r.rows.map((x) => x.name), ['0001_form_submissions.sql']);
+  assert.deepEqual(r.rows.map((x) => x.name), ['0001_form_submissions.sql', '0002_email_attempts.sql']);
 });

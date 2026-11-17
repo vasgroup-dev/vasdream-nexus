@@ -29,6 +29,7 @@ test('partner-agency: row stored, email sent with escaped HTML and reply_to', ()
   assert.equal(rows[0].user_agent, 'TestBrowser/1.0');
   assert.equal(rows[0].email_sent, true);
   assert.equal(rows[0].email_error, null);
+  assert.equal(rows[0].attempts, 1);
   assert.ok(rows[0].received_at);
   assert.equal(app.resend.calls.length, 1);
   const c = app.resend.calls[0];
@@ -194,7 +195,8 @@ test('INSERT fails -> 500 and no email', async () => {
     assert.equal(r.json.success, false);
     assert.equal(app.resend.calls.length, 0);
     const h = await app.call('GET', '/api/health');
-    assert.deepEqual(h.json, { ok: true, db: false });
+    assert.equal(h.status, 503);
+    assert.deepEqual(h.json, { ok: false, db: false, build: null });
   } finally { await app.close(); }
 });
 
@@ -221,7 +223,7 @@ test('IP addresses are not stored', () => withApp({}, async (app) => {
   assert.ok(!row.includes('203.0.113.77'));
   assert.ok(!row.includes('127.0.0.1'));
   const cols = (await db.ownerQuery("select column_name from information_schema.columns where table_name='form_submissions'")).rows.map((r) => r.column_name).sort();
-  assert.deepEqual(cols, ['data', 'email_error', 'email_sent', 'form_type', 'id', 'received_at', 'user_agent']);
+  assert.deepEqual(cols, ['attempts', 'data', 'email_error', 'email_sent', 'form_type', 'id', 'received_at', 'user_agent']);
 }));
 
 test('long user agent is truncated', () => withApp({}, async (app) => {
@@ -232,7 +234,7 @@ test('long user agent is truncated', () => withApp({}, async (app) => {
 test('health, 404 and wrong method', () => withApp({}, async (app) => {
   const h = await app.call('GET', '/api/health');
   assert.equal(h.status, 200);
-  assert.deepEqual(h.json, { ok: true, db: true });
+  assert.deepEqual(h.json, { ok: true, db: true, build: null });
   assert.equal((await app.call('GET', '/nope')).status, 404);
   assert.equal((await app.call('GET', '/api/forms')).status, 405);
 }));
@@ -243,7 +245,7 @@ test('the app role may insert/select/update the email columns only', async () =>
   try {
     await c.query("insert into form_submissions (form_type, data) values ('hotel', '{}')");
     await c.query('select * from form_submissions');
-    await c.query('update form_submissions set email_sent = true, email_error = null');
+    await c.query('update form_submissions set email_sent = true, email_error = null, attempts = attempts + 1');
     await assert.rejects(c.query("update form_submissions set data = '{}'"), { code: '42501' });
     await assert.rejects(c.query('delete from form_submissions'), { code: '42501' });
     await assert.rejects(c.query('truncate form_submissions'), { code: '42501' });
@@ -251,3 +253,48 @@ test('the app role may insert/select/update the email columns only', async () =>
     await assert.rejects(c.query('select * from schema_migrations'), { code: '42501' });
   } finally { await c.end(); }
 });
+
+test('typos and invalid requests do not burn the rate budget', () => withApp({ config: { rateMax: 2 } }, async (app) => {
+  const h = { origin: ORIGIN, 'cf-connecting-ip': '9.9.9.9' };
+  for (let i = 0; i < 6; i++) assert.equal((await app.post({ formType: 'hotel', data: { hotelName: 'only name' } }, h)).status, 400);
+  assert.equal((await app.call('POST', '/api/forms', { raw: '{bad', headers: h })).status, 400);
+  assert.equal((await app.post({ formType: 'hotel', data: hotel }, h)).status, 200);
+  assert.equal((await app.post({ formType: 'hotel', data: hotel }, h)).status, 200);
+  assert.equal((await app.post({ formType: 'hotel', data: hotel }, h)).status, 429);
+}));
+
+test('a flood of invalid requests is still capped (10x the budget)', () => withApp({ config: { rateMax: 1 } }, async (app) => {
+  const h = { origin: ORIGIN, 'cf-connecting-ip': '8.8.8.8' };
+  let last;
+  for (let i = 0; i < 11; i++) last = await app.post({ formType: 'nope', data: {} }, h);
+  assert.equal(last.status, 429);
+}));
+
+test('CF-Connecting-IP that is not an IP is ignored (socket address is used)', () => withApp({ config: { rateMax: 2 } }, async (app) => {
+  for (const v of ['junk-1', 'junk-2']) assert.equal((await app.post({ formType: 'hotel', data: hotel }, { origin: ORIGIN, 'cf-connecting-ip': v })).status, 200);
+  assert.equal((await app.post({ formType: 'hotel', data: hotel }, { origin: ORIGIN, 'cf-connecting-ip': 'junk-3' })).status, 429);
+  // IPv6 header is accepted as a client address
+  assert.equal((await app.post({ formType: 'hotel', data: hotel }, { origin: ORIGIN, 'cf-connecting-ip': '2001:db8::1' })).status, 200);
+}));
+
+test('jsonb-safe input: NUL, control characters and lone surrogates are stored fine', () => withApp({}, async (app) => {
+  const r = await app.post({ formType: 'hotel', data: { ...hotel, hotelName: 'Ho\u0000tel\u0001 X\ud800Y\udc00Z', message: 'line1\nline2\ttab' } });
+  assert.equal(r.status, 200);
+  const rows = await db.rows();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].data.hotelName, 'Hotel X\uFFFDY\uFFFDZ');
+  assert.equal(rows[0].data.message, 'line1\nline2\ttab');
+  assert.equal(rows[0].email_sent, true);
+  assert.equal(app.resend.calls[0].body.subject, 'New Hotel Listing Request - Hotel X\uFFFDY\uFFFDZ');
+}));
+
+test('an emoji at the 5000 boundary is not cut in half', () => withApp({}, async (app) => {
+  const message = 'a'.repeat(4999) + '\u{1F600}' + 'tail';
+  const r = await app.post({ formType: 'hotel', data: { ...hotel, message } });
+  assert.equal(r.status, 200);
+  const stored = (await db.rows())[0].data.message;
+  assert.equal(Array.from(stored).length, 5000);
+  assert.ok(stored.endsWith('\u{1F600}'));
+  assert.equal(stored, stored.toWellFormed());
+  assert.equal((await db.rows())[0].email_sent, true);
+}));

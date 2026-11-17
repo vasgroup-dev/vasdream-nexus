@@ -1,3 +1,4 @@
+import net from 'node:net';
 import { insertSubmission, pingDb, recordEmailResult } from './db.js';
 import { MAX_BODY_BYTES, buildPayload, honeypotFilled, isFormType, validate } from './forms.js';
 import { createLimiter } from './ratelimit.js';
@@ -30,6 +31,8 @@ function readBody(req, limit) {
 // config: { allowedOrigins, mailTo, mailFrom, resendApiKey, rateMax, rateWindowMs }
 // fetchImpl is injectable so tests never reach the real Resend.
 export function createApp({ pool, config, log, fetchImpl = fetch, limiter = createLimiter() }) {
+  // Raw attempts (typos, junk) have a roomy cap; only requests that pass validation use the real budget.
+  const rawMax = config.rateMax * 10;
   const allowed = new Set(config.allowedOrigins);
 
   function send(res, status, body, extra = {}) {
@@ -45,17 +48,18 @@ export function createApp({ pool, config, log, fetchImpl = fetch, limiter = crea
 
   const clientIp = (req) => {
     const cf = req.headers['cf-connecting-ip'];
-    return (typeof cf === 'string' && cf.trim()) || req.socket.remoteAddress || 'unknown';
+    const ip = typeof cf === 'string' && net.isIP(cf.trim()) ? cf.trim() : req.socket.remoteAddress || 'unknown';
+    return ip.slice(0, 64);
   };
 
   async function postForm(req, res, cors) {
     const origin = req.headers.origin;
     if (origin && !allowed.has(origin)) return send(res, 403, { success: false, error: 'Forbidden' });
 
-    const rl = limiter.consume([{ key: clientIp(req), max: config.rateMax, windowMs: config.rateWindowMs }]);
-    if (!rl.ok) {
-      return send(res, 429, { success: false, error: 'Too many requests' }, { ...cors, 'Retry-After': String(rl.retryAfter) });
-    }
+    const ip = clientIp(req);
+    const tooMany = (rl) => send(res, 429, { success: false, error: 'Too many requests' }, { ...cors, 'Retry-After': String(rl.retryAfter) });
+    const raw0 = limiter.consume([{ key: `raw:${ip}`, max: rawMax, windowMs: config.rateWindowMs }]);
+    if (!raw0.ok) return tooMany(raw0);
 
     let raw;
     try {
@@ -85,6 +89,9 @@ export function createApp({ pool, config, log, fetchImpl = fetch, limiter = crea
     if (!isFormType(formType)) return send(res, 400, { success: false, error: 'Invalid form type' }, cors);
     const v = validate(formType, data);
     if (v.error) return send(res, 400, { success: false, error: v.error }, cors);
+
+    const rl = limiter.consume([{ key: `ok:${ip}`, max: config.rateMax, windowMs: config.rateWindowMs }]);
+    if (!rl.ok) return tooMany(rl);
 
     const userAgent = String(req.headers['user-agent'] || '').slice(0, UA_MAX) || null;
     let id;
@@ -118,7 +125,7 @@ export function createApp({ pool, config, log, fetchImpl = fetch, limiter = crea
       if (url.pathname === '/api/health') {
         if (req.method !== 'GET') return send(res, 405, { ok: false });
         const db = await pingDb(pool).then(() => true, () => false);
-        return send(res, 200, { ok: true, db });
+        return send(res, db ? 200 : 503, { ok: db, db, build: config.build || null });
       }
       if (url.pathname === '/api/forms') {
         if (req.method === 'OPTIONS') {

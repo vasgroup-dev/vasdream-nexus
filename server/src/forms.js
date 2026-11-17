@@ -21,8 +21,18 @@ export const escapeHtml = (value) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
+// C0 control characters other than tab, newline and carriage return (NUL breaks jsonb and text columns).
+const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+// Safe for jsonb: no control characters, cut by code points (never inside an emoji), well-formed UTF-16.
+export const sanitize = (text) => {
+  const noCtl = text.replace(CONTROL_RE, '').toWellFormed().trim();
+  const points = Array.from(noCtl);
+  return (points.length > MAX_FIELD_LENGTH ? points.slice(0, MAX_FIELD_LENGTH).join('') : noCtl).trim();
+};
+
 const clean = (value) => {
-  if (typeof value === 'string') return value.trim().slice(0, MAX_FIELD_LENGTH);
+  if (typeof value === 'string') return sanitize(value);
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   return '';
 };
