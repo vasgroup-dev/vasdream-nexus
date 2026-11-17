@@ -26,7 +26,7 @@
     "app_id": "vasdream-site"
   },
   "lab": {
-    "slug": "tbd",
+    "slug": "vasdream-site",
     "deploy_hook": false
   },
   "notes": "Built in Lovable (project 'Vasdream Bedbank'), moved out 2026-11-17. Forms email project@vasgroup.net from forms@vasgroup.al via Resend. DNS at GoDaddy, held by IT; only www/apex may be changed from here."

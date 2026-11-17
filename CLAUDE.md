@@ -13,7 +13,7 @@ later a chatbot. Explain in plain words back.
 1. Edit here, run `npm run build`, check it in a browser.
 2. Push to a branch → Cloudflare Pages gives a **preview link**. Send Noel the link.
 3. Only after Noel says yes: merge to `main` → production.
-4. After a production deploy: `lab-fact <slug> --deploy HEAD` (once the Lab record exists).
+4. After a production deploy: `lab-fact vasdream-site --deploy HEAD`.
 
 Never publish to production without Noel's yes on the preview.
 
