@@ -17,6 +17,7 @@ const BedbankSection = () => {
     phone: '',
     location: '',
     rooms: '',
+    hp: '',
   });
   const { t } = useLanguage();
 
@@ -203,7 +204,7 @@ const BedbankSection = () => {
                   {t('partner.thankYouDesc')}
                 </p>
                 <button
-                  onClick={() => { setShowHotelForm(false); setIsHotelSubmitted(false); setFormData({ hotelName: '', contactName: '', email: '', phone: '', location: '', rooms: '' }); }}
+                  onClick={() => { setShowHotelForm(false); setIsHotelSubmitted(false); setFormData({ hotelName: '', contactName: '', email: '', phone: '', location: '', rooms: '', hp: '' }); }}
                   className="px-6 py-2 rounded-lg glass border border-white/10 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
                 >
                   {t('partner.close')}
@@ -295,6 +296,16 @@ const BedbankSection = () => {
                   >
                     {isSubmitting ? t('partner.submitting') : t('bedbank.formSubmit')}
                   </button>
+                  <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                    <input
+                      type="text"
+                      name="hp"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={formData.hp}
+                      onChange={(e) => setFormData({ ...formData, hp: e.target.value })}
+                    />
+                  </div>
                 </form>
               </>
             )}

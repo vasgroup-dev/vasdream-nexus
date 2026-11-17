@@ -1,0 +1,16 @@
+{
+  "name": "vasdream-site-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Receives the vasdream.com contact forms, stores them in PostgreSQL and emails a notification",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/migrate.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\""
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

@@ -21,6 +21,7 @@ const PartnerModal = ({ isOpen, onClose }: PartnerModalProps) => {
     phone: '',
     website: '',
     message: '',
+    hp: '',
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,6 +58,7 @@ const PartnerModal = ({ isOpen, onClose }: PartnerModalProps) => {
       phone: '',
       website: '',
       message: '',
+      hp: '',
     });
     onClose();
   };
@@ -278,6 +280,16 @@ const PartnerModal = ({ isOpen, onClose }: PartnerModalProps) => {
                         <Send size={18} />
                         {isSubmitting ? t('partner.submitting') : t('partner.submit')}
                       </button>
+                      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                        <input
+                          type="text"
+                          name="hp"
+                          tabIndex={-1}
+                          autoComplete="off"
+                          value={formData.hp}
+                          onChange={(e) => setFormData({ ...formData, hp: e.target.value })}
+                        />
+                      </div>
                     </form>
                   </motion.div>
                 )}

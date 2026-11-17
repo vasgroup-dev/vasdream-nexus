@@ -26,3 +26,4 @@ dist-ssr
 # Env / secrets
 .env*
 
+!.env.example
