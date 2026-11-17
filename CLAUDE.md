@@ -47,3 +47,30 @@ No DNS change is needed for this setup. Never touch `booking.vasdream.com`
 - English copy as on the site; Albanian copy is standard literary Albanian,
   never Kosovar dialect.
 - No staff names, server details or internal URLs on the public site.
+
+
+<!-- factory:where -->
+
+## Where things live
+
+Generated from `vas-app.json` by `factory-render`. Don't edit this block by
+hand — edit the JSON and re-run `factory-render` from the vas-factory checkout.
+
+- **App:** vasdream.com website (`vasdream-site`) — The public Vasdream website at vasdream.com: what Vasdream sells, partner and hotel sign-up forms, link to the booking platform.
+- **Stage:** live (Vas Lab is canonical; this is a declaration)
+- **Owner:** PM
+- **Repo:** https://github.com/vasgroup-dev/vasdream-nexus-0c0f78a0 (branch `main`)
+- **Checkout:** ~/dev/vasdream-site
+- **Host:** bigdb
+- **Compose project / service:** vasdream-infra / vasdream-site-api
+- **Port:** 3980
+- **Domains:** vasdream.com, www.vasdream.com, site-api.vasgroup.al
+- **Deploy:** server/deploy.sh
+- **Lab slug:** vasdream-site
+- **Accounts mode:** none
+- **Support:** not embedded (app_id: vasdream-site)
+- **Design tokens:** src/index.css — accent: Neon cyan (#00FFFF)
+- **Docs folder:** docs/
+- **Vault note:** Projects/Vasdream Website.md
+
+<!-- /factory:where -->

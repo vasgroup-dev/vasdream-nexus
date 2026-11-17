@@ -12,15 +12,20 @@
   },
   "where": {
     "checkout": "~/dev/vasdream-site",
-    "host": "rc-vasdream",
+    "host": "bigdb",
+    "compose_project": "vasdream-infra",
+    "service": "vasdream-site-api",
+    "port": 3980,
     "domains": [
       "vasdream.com",
-      "www.vasdream.com"
+      "www.vasdream.com",
+      "site-api.vasgroup.al"
     ],
-    "deploy": "AWS Amplify (Denis's account, eu-central-1) builds main via amplify.yml; still wired to the old repo until the switch"
+    "deploy": "server/deploy.sh"
   },
   "accounts": {
-    "mode": "public",
+    "mode": "none",
+    "public": true,
     "roles_from": "none",
     "front_door": "none"
   },
@@ -32,5 +37,14 @@
     "slug": "vasdream-site",
     "deploy_hook": false
   },
-  "notes": "Built in Lovable (project 'Vasdream Bedbank'), moved out 2026-11-17. Hosting stays on AWS Amplify (Noel). Forms will post to a public website-lead endpoint in the new Vas CRM (vasgroup-crm), not built yet. DNS at GoDaddy (Denis); no DNS change needed."
+  "design": {
+    "tokens": "src/index.css",
+    "accent": "#00FFFF",
+    "accent_name": "Neon cyan"
+  },
+  "kb": {
+    "docs": "docs/",
+    "vault_note": "Projects/Vasdream Website.md"
+  },
+  "notes": "Built in Lovable (project 'Vasdream Bedbank'), moved out 2026-11-17. Hosting stays on AWS Amplify (Noel). Forms will post to a public website-lead endpoint in the new Vas CRM (vasgroup-crm), not built yet. DNS at GoDaddy (Denis); no DNS change needed. The website auto-deploys on AWS Amplify from main; server/deploy.sh ships only the forms service (vasdream-site-api on bigdb, database vasdream_site)."
 }

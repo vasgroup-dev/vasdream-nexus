@@ -21,7 +21,7 @@ ssh "$HOST" "set -e; cd /root/vasdream-infra && echo $sha > $DEST/.build && dock
 for i in 1 2 3 4 5 6 7 8 9 10; do
   sleep 3
   out=$(ssh "$HOST" 'docker exec vasdream-site-api wget -qO- http://127.0.0.1:3980/api/health' 2>/dev/null || true)
-  case "$out" in *'"db":true'*"\"build\":\"$sha\""*) echo "healthy: $out"; exit 0;; esac
+  case "$out" in *'"db":true'*"\"build\":\"$sha\""*) echo "healthy: $out"; lab-fact vasdream-site --deploy HEAD || echo "warning: lab-fact failed (deploy itself succeeded)"; exit 0;; esac
 done
 echo "service did not become healthy on $sha; last reply: ${out:-none}; check: ssh $HOST docker logs --tail 50 vasdream-site-api"
 exit 1
