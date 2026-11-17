@@ -13,8 +13,11 @@
   "where": {
     "checkout": "~/dev/vasdream-site",
     "host": "rc-vasdream",
-    "domains": ["vasdream.com", "www.vasdream.com"],
-    "deploy": "Cloudflare Pages (planned; live site still on AWS CloudFront/S3 until the DNS switch)"
+    "domains": [
+      "vasdream.com",
+      "www.vasdream.com"
+    ],
+    "deploy": "AWS Amplify (Denis's account, eu-central-1) builds main via amplify.yml; still wired to the old repo until the switch"
   },
   "accounts": {
     "mode": "public",
@@ -29,5 +32,5 @@
     "slug": "vasdream-site",
     "deploy_hook": false
   },
-  "notes": "Built in Lovable (project 'Vasdream Bedbank'), moved out 2026-11-17. Forms email project@vasgroup.net from forms@vasgroup.al via Resend. DNS at GoDaddy, held by IT; only www/apex may be changed from here."
+  "notes": "Built in Lovable (project 'Vasdream Bedbank'), moved out 2026-11-17. Hosting stays on AWS Amplify (Noel). Forms will post to a public website-lead endpoint in the new Vas CRM (vasgroup-crm), not built yet. DNS at GoDaddy (Denis); no DNS change needed."
 }

@@ -7,14 +7,14 @@ Public marketing site for [vasdream.com](https://www.vasdream.com), the VasDream
     npm install
     npm run dev          # local dev server
     npm run build        # production build into dist/
-    npm run preview:cf   # serve dist/ with the Cloudflare Pages Functions (needs a build first)
+    npm run preview      # serve dist/ locally
 
 ## Hosting
 
-Cloudflare Pages: the static `dist/` folder plus the `functions/` folder (Pages Functions). Build command `npm run build`, output directory `dist`.
+AWS Amplify Hosting builds the `main` branch automatically on every push, using `amplify.yml` (`npm ci`, `npm run build`, output `dist/`).
+
+The build writes `dist/version.txt` with the deployed commit and build time. Open `/version.txt` on the live site to see which commit is running.
 
 ## Forms
 
-The partner and hotel forms post to `/api/send-form` (`functions/api/send-form.ts`), which emails `project@vasgroup.net` from `forms@vasgroup.al` through Resend.
-
-The only secret is `RESEND_API_KEY`. Set it in the Cloudflare Pages project settings. For local preview, put it in a `.dev.vars` file (gitignored).
+The partner and hotel forms POST JSON (`{ formType, data }`) to the URL in `src/config.ts` (`FORMS_URL`). It points to the external CRM API. While it is empty, a submit logs a console error and the thank-you screen still shows.

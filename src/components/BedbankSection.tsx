@@ -2,6 +2,7 @@ import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Database, Lock, TrendingUp, Building2, ArrowRight, Sparkles, X, CheckCircle2, Globe, Users, Percent } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { FORMS_URL } from '@/config';
 import PartnerModal from './PartnerModal';
 
 const BedbankSection = () => {
@@ -40,7 +41,8 @@ const BedbankSection = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await fetch('/api/send-form', {
+      if (!FORMS_URL) throw new Error('FORMS_URL is not configured in src/config.ts');
+      const res = await fetch(FORMS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ formType: 'hotel', data: formData }),

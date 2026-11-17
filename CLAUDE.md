@@ -8,37 +8,42 @@ Albanian. Built originally in Lovable; **Lovable is no longer used** (left
 Noel (PM, not a developer) asks for changes in plain words: content, visuals,
 later a chatbot. Explain in plain words back.
 
+## Hosting: AWS Amplify (decided by Noel, 2026-11-17 — no Cloudflare)
+
+- Amplify app in Denis's (IT) AWS account, region eu-central-1. It builds
+  `main` of this repo with `amplify.yml` and serves www.vasdream.com.
+- `https://www.vasdream.com/version.txt` shows the deployed commit and build
+  time: the way to check that a change really went live.
+- As of 2026-11-17 Amplify is still wired to the OLD repo
+  `vasgroup-dev/vasdream-nexus` (live = 27 Feb build). Denis re-points it to this
+  repo only on Noel's ok, after the forms work (see below).
+
+## Forms
+
+Three forms (partner agency, API partner, hotel listing) POST JSON
+`{ formType, data }` to `FORMS_URL` in `src/config.ts`. Target: a public
+website-lead endpoint in the new Vas CRM (`vasgroup-dev/vasgroup-crm`,
+Xhana's repo), which does not exist yet. Until it does, `FORMS_URL` is empty
+and `main` must not go live. The live site's forms still use the old Lovable
+service; **don't delete the Lovable project before the switch.**
+
+Known issue: the UI shows the thank-you screen even when sending fails.
+
 ## How a change goes live
 
-1. Edit here, run `npm run build`, check it in a browser.
-2. Push to a branch → Cloudflare Pages gives a **preview link**. Send Noel the link.
-3. Only after Noel says yes: merge to `main` → production.
-4. After a production deploy: `lab-fact vasdream-site --deploy HEAD`.
+1. Edit here, `npm run build`, check it in a browser; show Noel (screenshot or
+   preview) before anything is merged.
+2. Only after Noel says yes: push to `main` → Amplify builds and publishes.
+3. Check `version.txt`, then `lab-fact vasdream-site --deploy HEAD`.
 
-Never publish to production without Noel's yes on the preview.
+## DNS (GoDaddy, Denis holds the account)
 
-## Where things live
-
-- Code: GitHub `vasgroup-dev/vasdream-nexus-0c0f78a0` (name inherited from Lovable).
-- Hosting (target): Cloudflare Pages — static `dist/` + `functions/` (forms backend).
-- Forms: `functions/api/send-form.ts` emails project@vasgroup.net from
-  forms@vasgroup.al through Resend (secret `RESEND_API_KEY` in Cloudflare, never in the repo).
-- Domain: vasdream.com, registered and DNS-managed at **GoDaddy** (IT holds the
-  account; Noel is getting Delegate Access).
-- Until the DNS switch, the live site is the old February 2026 build on Amazon
-  CloudFront/S3, and its forms still use the Lovable Cloud function. **Do not
-  delete the Lovable project until www points to Cloudflare and forms are tested.**
-
-## DNS: touch only `www` (and the apex forward)
-
-The vasdream.com zone also carries things that must never be changed from here:
-- `booking.vasdream.com` — the live B2B booking platform agencies use.
-- `mail.vasdream.com`, MX, and the Mailgun SPF record — company email.
-Show Noel the exact record change before making it.
+No DNS change is needed for this setup. Never touch `booking.vasdream.com`
+(the live B2B platform), `mail.vasdream.com`, MX or the Mailgun SPF record.
 
 ## Rules
 
 - No visible change to content or design unless Noel asked for it.
-- Keep text in English as written on the site; Albanian copy is standard
-  literary Albanian, never Kosovar dialect.
+- English copy as on the site; Albanian copy is standard literary Albanian,
+  never Kosovar dialect.
 - No staff names, server details or internal URLs on the public site.

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Building2, Code2, Send, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { FORMS_URL } from '@/config';
 
 interface PartnerModalProps {
   isOpen: boolean;
@@ -29,7 +30,8 @@ const PartnerModal = ({ isOpen, onClose }: PartnerModalProps) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      const res = await fetch('/api/send-form', {
+      if (!FORMS_URL) throw new Error('FORMS_URL is not configured in src/config.ts');
+      const res = await fetch(FORMS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ formType: partnerType === 'agency' ? 'partner-agency' : 'partner-api', data: formData }),
