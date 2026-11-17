@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Building2, Code2, Send, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FORMS_URL } from '@/config';
+import FormSendError from './FormSendError';
 
 interface PartnerModalProps {
   isOpen: boolean;
@@ -26,9 +27,11 @@ const PartnerModal = ({ isOpen, onClose }: PartnerModalProps) => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [sendError, setSendError] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSendError(false);
     setIsSubmitting(true);
     try {
       if (!FORMS_URL) throw new Error('FORMS_URL is not configured in src/config.ts');
@@ -41,16 +44,19 @@ const PartnerModal = ({ isOpen, onClose }: PartnerModalProps) => {
       if (!res.ok || result?.success !== true) {
         throw new Error(result?.error || `Request failed [${res.status}]`);
       }
+      setIsSubmitting(false);
+      setIsSubmitted(true);
     } catch (err) {
       console.error('Email send error:', err);
+      setIsSubmitting(false);
+      setSendError(true);
     }
-    setIsSubmitting(false);
-    setIsSubmitted(true);
   };
 
   const handleClose = () => {
     setPartnerType(null);
     setIsSubmitted(false);
+    setSendError(false);
     setFormData({
       companyName: '',
       contactName: '',
@@ -280,6 +286,7 @@ const PartnerModal = ({ isOpen, onClose }: PartnerModalProps) => {
                         <Send size={18} />
                         {isSubmitting ? t('partner.submitting') : t('partner.submit')}
                       </button>
+                      {sendError && <FormSendError />}
                       <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
                         <input
                           type="text"

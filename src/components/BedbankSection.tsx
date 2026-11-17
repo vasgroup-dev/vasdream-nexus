@@ -4,6 +4,7 @@ import { Database, Lock, TrendingUp, Building2, ArrowRight, Sparkles, X, CheckCi
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FORMS_URL } from '@/config';
 import PartnerModal from './PartnerModal';
+import FormSendError from './FormSendError';
 
 const BedbankSection = () => {
   const ref = useRef(null);
@@ -37,9 +38,11 @@ const BedbankSection = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isHotelSubmitted, setIsHotelSubmitted] = useState(false);
+  const [sendError, setSendError] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSendError(false);
     setIsSubmitting(true);
     try {
       if (!FORMS_URL) throw new Error('FORMS_URL is not configured in src/config.ts');
@@ -52,11 +55,13 @@ const BedbankSection = () => {
       if (!res.ok || result?.success !== true) {
         throw new Error(result?.error || `Request failed [${res.status}]`);
       }
+      setIsSubmitting(false);
+      setIsHotelSubmitted(true);
     } catch (err) {
       console.error('Email send error:', err);
+      setIsSubmitting(false);
+      setSendError(true);
     }
-    setIsSubmitting(false);
-    setIsHotelSubmitted(true);
   };
 
   return (
@@ -184,7 +189,7 @@ const BedbankSection = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm"
-          onClick={() => { setShowHotelForm(false); setIsHotelSubmitted(false); }}
+          onClick={() => { setShowHotelForm(false); setIsHotelSubmitted(false); setSendError(false); }}
         >
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
@@ -204,7 +209,7 @@ const BedbankSection = () => {
                   {t('partner.thankYouDesc')}
                 </p>
                 <button
-                  onClick={() => { setShowHotelForm(false); setIsHotelSubmitted(false); setFormData({ hotelName: '', contactName: '', email: '', phone: '', location: '', rooms: '', hp: '' }); }}
+                  onClick={() => { setShowHotelForm(false); setIsHotelSubmitted(false); setSendError(false); setFormData({ hotelName: '', contactName: '', email: '', phone: '', location: '', rooms: '', hp: '' }); }}
                   className="px-6 py-2 rounded-lg glass border border-white/10 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
                 >
                   {t('partner.close')}
@@ -296,6 +301,7 @@ const BedbankSection = () => {
                   >
                     {isSubmitting ? t('partner.submitting') : t('bedbank.formSubmit')}
                   </button>
+                  {sendError && <FormSendError />}
                   <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
                     <input
                       type="text"

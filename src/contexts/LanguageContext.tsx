@@ -213,6 +213,7 @@ const translations: Record<Language, Record<string, string>> = {
     'partner.thankYouTitle': 'Thank You!',
     'partner.thankYouDesc': 'Your request has been received. Our team will contact you shortly.',
     'partner.close': 'Close',
+    'form.sendError': "Sorry, your request couldn't be sent. Please email us at",
 
     // Login Modal
     'login.title': 'Partner Login',
@@ -488,6 +489,7 @@ const translations: Record<Language, Record<string, string>> = {
     'partner.thankYouTitle': 'Faleminderit!',
     'partner.thankYouDesc': 'Kërkesa juaj është marrë. Ekipi ynë do t\'ju kontaktojë së shpejti.',
     'partner.close': 'Mbyll',
+    'form.sendError': 'Na vjen keq, kërkesa juaj nuk u dërgua. Ju lutemi na shkruani në',
 
     // Login Modal
     'login.title': 'Hyrje Partneri',
