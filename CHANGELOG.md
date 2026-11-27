@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-27
+
+- Publishing test: a small change pushed to check that the live site rebuilds from GitHub.
+
 ## 2026-11-17
 
 - The site has moved out of Lovable into its own repository; all changes are now made there.
