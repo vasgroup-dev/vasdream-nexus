@@ -3,6 +3,7 @@
 ## 2026-12-24
 
 - Home page shortened: one section removed.
+- New tab icon that is visible on both light and dark browsers.
 
 ## 2026-11-27
 
