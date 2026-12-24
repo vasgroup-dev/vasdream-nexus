@@ -162,12 +162,6 @@ const translations: Record<Language, Record<string, string>> = {
     // Testimonials
     'testimonials.title': 'What Partners Say',
 
-    // Buyers Network
-    'buyers.badge': 'GROWING NETWORK',
-    'buyers.title': 'Our Expanding Network of Buyers',
-    'buyers.description': 'Trusted by leading travel companies worldwide who rely on VasDream for quality hotel inventory and competitive rates.',
-    'buyers.andGrowing': '...and our network keeps growing every month.',
-
     // CTA
     'cta.title': 'Ready to Connect?',
     'cta.description': 'Join 1000+ partners who rely on VasDream for trusted hotel supply, with instant booking and unbeatable service.',
@@ -437,12 +431,6 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Testimonials
     'testimonials.title': 'Çfarë Thonë Partnerët',
-
-    // Buyers Network
-    'buyers.badge': 'RRJET NË RRITJE',
-    'buyers.title': 'Rrjeti Ynë në Zgjerim i Blerësve',
-    'buyers.description': 'I besuar nga kompani udhëtimi kryesore në mbarë botën që mbështeten te VasDream për inventar cilësor hotelesh dhe çmime konkurruese.',
-    'buyers.andGrowing': '...dhe rrjeti ynë vazhdon të rritet çdo muaj.',
 
     // CTA
     'cta.title': 'Gati për t\'u Lidhur?',

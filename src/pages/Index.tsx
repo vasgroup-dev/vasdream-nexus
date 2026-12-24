@@ -9,7 +9,6 @@ const BedbankSection = lazy(() => import('@/components/BedbankSection'));
 const ConnectivitySection = lazy(() => import('@/components/ConnectivitySection'));
 const WhoWeServeSection = lazy(() => import('@/components/WhoWeServeSection'));
 const GlobalMapSection = lazy(() => import('@/components/GlobalMapSection'));
-const BuyersNetworkSection = lazy(() => import('@/components/BuyersNetworkSection'));
 const TestimonialsSection = lazy(() => import('@/components/TestimonialsSection'));
 const CTASection = lazy(() => import('@/components/CTASection'));
 const Footer = lazy(() => import('@/components/Footer'));
@@ -31,7 +30,6 @@ const Index = () => {
           <ConnectivitySection />
           <WhoWeServeSection />
           <GlobalMapSection />
-          <BuyersNetworkSection />
           <TestimonialsSection />
           <CTASection />
         </Suspense>

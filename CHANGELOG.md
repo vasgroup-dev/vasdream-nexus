@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+
+- Home page shortened: one section removed.
+
 ## 2026-11-27
 
 - Publishing test: a small change pushed to check that the live site rebuilds from GitHub.
